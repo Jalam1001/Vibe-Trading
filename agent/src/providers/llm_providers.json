@@ -271,7 +271,7 @@
   },
   {
     "name": "nvidia",
-    "label": "NVIDIA NIM",
+    "label": "NVIDIA Build (NIM)",
     "api_key_env": "NVIDIA_API_KEY",
     "base_url_env": "NVIDIA_BASE_URL",
     "default_model": "nvidia/nemotron-3-ultra-550b-a55b",
@@ -292,7 +292,8 @@
     },
     "onboarding": {
       "order": 9,
-      "description": "hosted NVIDIA API catalog",
+      "label": "NVIDIA Build (NIM)",
+      "description": "build.nvidia.com hosted API catalog",
       "key_prefix": "nvapi-"
     },
     "model_options": [
@@ -529,6 +530,31 @@
     ]
   },
   {
+    "name": "llama-cpp",
+    "label": "llama.cpp (Local)",
+    "api_key_env": null,
+    "base_url_env": "LLAMA_CPP_BASE_URL",
+    "default_model": "LFM3-1.7B",
+    "default_base_url": "http://127.0.0.1:8081/v1",
+    "api_key_required": false,
+    "aliases": [
+      "llama.cpp",
+      "llamacpp"
+    ],
+    "setup": {
+      "order": 18,
+      "label": "llama.cpp (Local)"
+    },
+    "onboarding": {
+      "order": 10,
+      "label": "llama.cpp (Local)",
+      "description": "local llama-server, no API key"
+    },
+    "model_options": [
+      "LFM3-1.7B"
+    ]
+  },
+  {
     "name": "ollama",
     "label": "Ollama",
     "api_key_env": null,
@@ -537,11 +563,11 @@
     "default_base_url": "http://localhost:11434",
     "api_key_required": false,
     "setup": {
-      "order": 18,
+      "order": 20,
       "label": "Ollama (local, free)"
     },
     "onboarding": {
-      "order": 10,
+      "order": 11,
       "description": "local, free, no API key"
     },
     "model_options": [

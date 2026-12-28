@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <b>Local US setup:</b> <a href="LOCAL_SETUP.md">Windows/WSL, Android Chrome, Termux, llama.cpp, and US paper trading</a>
+</p>
+
+<p align="center">
   <img src="assets/icon.png" width="120" alt="Vibe-Trading Logo"/>
 </p>
 

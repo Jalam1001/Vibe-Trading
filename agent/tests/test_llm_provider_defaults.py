@@ -19,6 +19,7 @@ EXPECTED_PROVIDER_DEFAULTS = {
     "openrouter": "deepseek/deepseek-v4-pro",
     "opencode": "deepseek-v4.1-flash",
     "kimi-coding": "kimi-for-coding",
+    "llama-cpp": "LFM3-1.7B",
     "ollama": "qwen2.5:32b",
     "copilot": "claude-sonnet-5",
     "claude-cli": "claude-opus-5-5",
@@ -53,14 +54,14 @@ def test_catalog_defaults_and_connections_reach_every_surface():
         caps = get_provider_capabilities(name)
         assert (caps.api_key_env, caps.base_url_env) == (row.get("api_key_env"), row["base_url_env"])
         endpoint = row["default_base_url"]
-        if name == "ollama":
+        if name in {"ollama", "llama-cpp"} and not endpoint.endswith("/v1"):
             endpoint += "/v1"
         assert get_llm_credentials(name, row["default_model"], environment={})["base_url"] == endpoint
     legacy = {p["provider"]: p for p in _cmd_common._PROVIDER_CHOICES}
     onboard = {p.key: p for p in ONBOARD_PROVIDERS}
     assert set(onboard) == {
         "openrouter", "openai", "anthropic", "openai-codex", "deepseek", "opencode",
-        "siliconflow-cn", "siliconflow-global", "nvidia", "modelscope", "ollama",
+        "siliconflow-cn", "siliconflow-global", "nvidia", "modelscope", "llama-cpp", "ollama",
     }
     assert {"openai", "nvidia", "siliconflow-cn", "siliconflow-global"} <= legacy.keys()
     for name, p in legacy.items():

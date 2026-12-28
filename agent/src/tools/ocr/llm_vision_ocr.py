@@ -133,8 +133,11 @@ def _resolve_provider_config() -> dict[str, str]:
         # because the OpenAI SDK requires non-empty api_key even for no-auth
         # endpoints. For any other provider, empty string is correct (the user
         # must configure it explicitly via OPENAI_API_KEY).
-        if provider == "ollama":
-            api_key = os.getenv("OPENAI_API_KEY", "") or "ollama"  # noqa: env-gate
+        from src.providers.registry import local_placeholder_api_key
+
+        placeholder = local_placeholder_api_key(provider)
+        if placeholder:
+            api_key = os.getenv("OPENAI_API_KEY", "") or placeholder  # noqa: env-gate
         else:
             api_key = os.getenv("OPENAI_API_KEY", "")  # noqa: env-gate
 

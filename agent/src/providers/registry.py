@@ -17,6 +17,9 @@ _BACKENDS = {"openai_compatible", "openai_codex", "copilot", "claude_cli", "anth
 #: unknown name falls back to the OpenAI settings, so a removed one is refused instead: a key and
 #: base URL meant for one service must never be sent to another one silently.
 REMOVED_PROVIDERS = {"novita": "0.1.20", "spark": "0.1.20", "iflytek": "0.1.20"}
+#: Local OpenAI-compatible servers that accept requests without a real API key.
+#: The OpenAI SDK still requires a non-empty placeholder credential.
+LOCAL_OPENAI_COMPAT_PROVIDERS = frozenset({"ollama", "llama-cpp"})
 
 
 def removed_provider_error(provider: str | None) -> str | None:
@@ -90,6 +93,22 @@ def catalog_connection_name(provider: str) -> str:
         if name in row.get("aliases", ()) or name in row.get("runtime_variants", {}):
             return row["name"]
     return name
+
+
+def local_placeholder_api_key(provider: str | None) -> str | None:
+    """Return the placeholder key for a local no-auth provider, else None.
+
+    Args:
+        provider: Catalog name or alias.
+
+    Returns:
+        The catalog provider name used as a dummy Bearer token, or None when the
+        provider is not a local OpenAI-compatible server.
+    """
+    name = catalog_connection_name(provider or "")
+    if name in LOCAL_OPENAI_COMPAT_PROVIDERS:
+        return name
+    return None
 
 
 def provider_names() -> frozenset[str]:

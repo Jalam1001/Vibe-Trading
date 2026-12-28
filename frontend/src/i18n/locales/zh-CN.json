@@ -2410,6 +2410,9 @@
     "providerUsesOauth": "该提供商使用 OAuth。请运行: {{command}}",
     "providerUsesManagedAuth": "该提供商自行管理身份验证。请运行: {{command}}",
     "noApiKeyRequired": "此提供商不需要 API 密钥。",
+    "llamaCppHint": "Start llama-server on this machine. The default endpoint is http://127.0.0.1:8081/v1 and no API key is required.",
+    "nvidiaBuildHint": "NVIDIA Build (NIM) keys come from build.nvidia.com and stay in ~/.vibe-trading/.env on this computer.",
+    "openRouterHint": "OpenRouter keys stay in ~/.vibe-trading/.env on this computer.",
     "keepCurrentToken": "留空以保留当前 Token",
     "iwencaiApiKey": "iWenCai API 密钥",
     "fredApiKey": "FRED API 密钥",
@@ -4057,7 +4060,15 @@
       "accountSave": "使用这个账户",
       "accountSaved": "账户已保存。",
       "host": "主机",
-      "port": "端口"
+      "port": "端口",
+      "regionFilter": "Broker region",
+      "regionUs": "US-Compatible",
+      "regionAll": "All Regions",
+      "regionHint": "US-Compatible shows Alpaca, Interactive Brokers, and Robinhood. Local paper trading does not need a broker connection.",
+      "regionHintAll": "All Regions shows every built-in broker. Local paper trading does not need a broker connection.",
+      "paperTradingTitle": "Local paper trading",
+      "paperTradingBody": "Simulate trades on this computer without connecting a broker. Open Paper trading from the sidebar at any time.",
+      "paperTradingLink": "Open paper trading"
     },
     "imports": {
       "title": "导入 extraETF Investments",

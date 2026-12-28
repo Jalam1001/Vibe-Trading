@@ -16,6 +16,13 @@ results/
 
 .env
 agent/.env
+**/.env
+!.env.example
+!agent/.env.example
+
+# Local example backtest outputs
+examples/backtests/runs/
+examples/backtests/charts/
 
 .claude/*
 !.claude/hooks.json
