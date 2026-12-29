@@ -430,6 +430,15 @@ export function Settings() {
                   defaultValue: "Changing providers updates the recommended model and endpoint.",
                 })}
               </span>
+              {selectedProvider?.name === "llama-cpp" ? (
+                <span className={hintClass}>{t("settings.llamaCppHint")}</span>
+              ) : null}
+              {selectedProvider?.name === "nvidia" ? (
+                <span className={hintClass}>{t("settings.nvidiaBuildHint")}</span>
+              ) : null}
+              {selectedProvider?.name === "openrouter" ? (
+                <span className={hintClass}>{t("settings.openRouterHint")}</span>
+              ) : null}
             </label>
 
             <label className="grid gap-2">

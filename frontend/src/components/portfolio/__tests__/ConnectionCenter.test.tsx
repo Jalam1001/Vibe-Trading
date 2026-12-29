@@ -494,3 +494,36 @@ describe("connection check evidence", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 });
+
+describe("ConnectionCenter US region filter", () => {
+  const profiles = [
+    { id: "alpaca-paper-sdk", connector: "alpaca", label: "Alpaca Paper", environment: "paper", transport: "broker_sdk", capabilities: ["account.read"], readonly: true, notes: "", local_plugin: false, us_compatible: true, credential_fields: [], supports_reconnect: false, account_selection_required: false, portfolio_compatibility: { level: "native", contract_version: 1, asset_scope: "stocks_etfs", note: "" } },
+    { id: "ibkr-paper-local", connector: "ibkr", label: "IBKR Paper", environment: "paper", transport: "local_tws", capabilities: ["account.read"], readonly: true, notes: "", local_plugin: false, us_compatible: true, credential_fields: [], supports_reconnect: false, account_selection_required: false, portfolio_compatibility: { level: "native", contract_version: 1, asset_scope: "stocks_etfs", note: "" } },
+    { id: "robinhood-live-mcp-readonly", connector: "robinhood", label: "Robinhood", environment: "live", transport: "remote_mcp", capabilities: ["account.read"], readonly: true, notes: "", local_plugin: false, us_compatible: true, credential_fields: [], supports_reconnect: true, account_selection_required: true, portfolio_compatibility: { level: "experimental", contract_version: 1, asset_scope: "stocks_etfs", note: "" } },
+    { id: "binance-paper-sdk", connector: "binance", label: "Binance Paper", environment: "paper", transport: "broker_sdk", capabilities: ["account.read"], readonly: true, notes: "", local_plugin: false, us_compatible: false, credential_fields: [], supports_reconnect: false, account_selection_required: false, portfolio_compatibility: { level: "experimental", contract_version: 1, asset_scope: "crypto", note: "" } },
+  ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.removeItem("vibe.connections.regionFilter");
+    mocked.getConnections.mockResolvedValue({
+      status: "ok",
+      connections: [],
+      profiles,
+      plugin_directory: "/tmp/connectors",
+    });
+  });
+
+  it("defaults to US-compatible brokers and can show every region", async () => {
+    render(<ConnectionCenter open onClose={() => undefined} onChanged={vi.fn().mockResolvedValue(undefined)} />);
+    const select = await screen.findByLabelText(i18n.t("portfolio.connections.profile"));
+    expect(within(select).getByRole("option", { name: /Alpaca Paper/ })).toBeInTheDocument();
+    expect(within(select).getByRole("option", { name: /IBKR Paper/ })).toBeInTheDocument();
+    expect(within(select).getByRole("option", { name: /Robinhood/ })).toBeInTheDocument();
+    expect(within(select).queryByRole("option", { name: /Binance Paper/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: i18n.t("portfolio.connections.paperTradingLink") })).toHaveAttribute("href", "/paper-trading");
+
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("portfolio.connections.regionAll") }));
+    expect(within(select).getByRole("option", { name: /Binance Paper/ })).toBeInTheDocument();
+  });
+});

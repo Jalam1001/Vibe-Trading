@@ -16,7 +16,8 @@ from src.config.accessor import get_env_value, reset_env_config
 from src.config.dotenv import _atomic_write_secret, _read_env_values, _write_env_values, render_env
 from src.config.env_schema import LLMConfig, _numeric_type
 from src.providers.registry import (
-    ProviderCapabilities, get_provider_capabilities, provider_catalog, removed_provider_error,
+    LOCAL_OPENAI_COMPAT_PROVIDERS, ProviderCapabilities, get_provider_capabilities,
+    local_placeholder_api_key, provider_catalog, removed_provider_error,
 )
 
 try:
@@ -245,7 +246,8 @@ def get_llm_credentials(
     caps, key_env, generic = _connection_fields(provider, model, env)
     base_env = caps.base_url_env
     if key_env is None:
-        api_key = "ollama" if caps.name == "ollama" else ""
+        placeholder = local_placeholder_api_key(caps.name)
+        api_key = placeholder or ""
     else:
         api_key = env.get(key_env, "")
 
@@ -261,7 +263,7 @@ def get_llm_credentials(
         or (generic and (env.get("OPENAI_BASE_URL", "") or env.get("OPENAI_API_BASE", "")))
         or caps.default_base_url
     )
-    if caps.name == "ollama":
+    if caps.name in LOCAL_OPENAI_COMPAT_PROVIDERS:
         base_url = base_url.strip().rstrip("/")
         if base_url and not base_url.endswith("/v1"):
             base_url = f"{base_url}/v1"

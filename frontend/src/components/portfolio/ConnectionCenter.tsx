@@ -14,6 +14,22 @@ interface Props {
 
 const fieldClass = "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
 type TestResult = { ok: boolean; neutral?: boolean; message: string };
+type RegionFilter = "us" | "all";
+const US_CONNECTORS = new Set(["alpaca", "ibkr", "robinhood"]);
+const REGION_STORAGE_KEY = "vibe.connections.regionFilter";
+
+function isUsCompatible(profile: { connector: string; us_compatible?: boolean; local_plugin?: boolean }) {
+  if (typeof profile.us_compatible === "boolean") return profile.us_compatible;
+  return US_CONNECTORS.has(profile.connector);
+}
+
+function readRegionFilter(): RegionFilter {
+  try {
+    return window.localStorage.getItem(REGION_STORAGE_KEY) === "all" ? "all" : "us";
+  } catch {
+    return "us";
+  }
+}
 
 /**
  * Drawer for the connections that exist only on this computer: create one from
@@ -31,6 +47,7 @@ export function ConnectionCenter({ open, onClose, onChanged }: Props) {
   const [removing, setRemoving] = useState<LocalConnection | null>(null);
   const [deleteErrors, setDeleteErrors] = useState<Record<string, Error>>({});
   const [testResults, setTestResults] = useState<Record<string, TestResult>>({});
+  const [regionFilter, setRegionFilter] = useState<RegionFilter>(readRegionFilter);
 
   const generation = useRef(0);
   async function load() {
@@ -57,7 +74,28 @@ export function ConnectionCenter({ open, onClose, onChanged }: Props) {
     void load().catch((error) => setMessage(error instanceof Error ? error.message : String(error)));
   }, [open]);
 
-  const profiles = useMemo(() => data?.profiles.filter((profile) => !profile.invalid_plugin) ?? [], [data]);
+  const profiles = useMemo(() => {
+    const rows = data?.profiles.filter((profile) => !profile.invalid_plugin) ?? [];
+    if (regionFilter === "all") return rows;
+    return rows.filter((profile) => isUsCompatible(profile));
+  }, [data, regionFilter]);
+
+  function chooseRegion(next: RegionFilter) {
+    setRegionFilter(next);
+    try {
+      window.localStorage.setItem(REGION_STORAGE_KEY, next);
+    } catch {
+      /* ignore quota / private-mode failures */
+    }
+    if (next === "us") {
+      const current = data?.profiles.find((profile) => profile.id === profileId);
+      if (current && !isUsCompatible(current)) {
+        setProfileId("");
+        setConnectionId("");
+        setLabel("");
+      }
+    }
+  }
   const selectedProfile = profiles.find((profile) => profile.id === profileId);
   const compatibilityLabel = (level: "native" | "contract_tested" | "experimental") => level === "native"
     ? t("portfolio.compatibility.native")
@@ -200,9 +238,20 @@ export function ConnectionCenter({ open, onClose, onChanged }: Props) {
           </div>
         ) : null}
 
+        <section className="rounded-xl border border-dashed bg-card p-4">
+          <h3 className="font-medium">{t("portfolio.connections.paperTradingTitle")}</h3>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">{t("portfolio.connections.paperTradingBody")}</p>
+          <a href="/paper-trading" onClick={onClose} className="mt-3 inline-flex text-sm text-primary underline">{t("portfolio.connections.paperTradingLink")}</a>
+        </section>
+
         <section className="rounded-xl border bg-card p-4">
           <div className="flex items-center gap-2"><Plus className="h-4 w-4 text-primary" /><h3 className="font-medium">{t("portfolio.connections.createTitle")}</h3></div>
           <p className="mt-1 text-xs text-muted-foreground">{t("portfolio.connections.createHint")}</p>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("portfolio.connections.regionFilter")}>
+            <button type="button" onClick={() => chooseRegion("us")} aria-pressed={regionFilter === "us"} className={`rounded-md border px-3 py-1.5 text-xs ${regionFilter === "us" ? "border-primary bg-primary/10 text-foreground" : "text-muted-foreground"}`}>{t("portfolio.connections.regionUs")}</button>
+            <button type="button" onClick={() => chooseRegion("all")} aria-pressed={regionFilter === "all"} className={`rounded-md border px-3 py-1.5 text-xs ${regionFilter === "all" ? "border-primary bg-primary/10 text-foreground" : "text-muted-foreground"}`}>{t("portfolio.connections.regionAll")}</button>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{regionFilter === "us" ? t("portfolio.connections.regionHint") : t("portfolio.connections.regionHintAll")}</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <label className="text-xs text-muted-foreground sm:col-span-2">{t("portfolio.connections.profile")}<select value={profileId} onChange={(event) => chooseProfile(event.target.value)} className={`mt-1 ${fieldClass}`}><option value="">{t("portfolio.connections.chooseProfile")}</option>{profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.label} · {compatibilityLabel(profile.portfolio_compatibility?.level ?? "experimental")}</option>)}</select></label>
             <label className="text-xs text-muted-foreground">{t("portfolio.connections.localId")}<input value={connectionId} onChange={(event) => setConnectionId(event.target.value.toLowerCase())} className={`mt-1 ${fieldClass}`} placeholder="my-broker-live" /></label>

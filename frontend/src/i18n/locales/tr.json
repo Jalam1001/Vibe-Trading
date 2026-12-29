@@ -2374,6 +2374,9 @@
     "providerUsesOauth": "Bu sağlayıcı OAuth kullanır. Çalıştırın: {{command}}",
     "providerUsesManagedAuth": "Kimlik doğrulamasını bu sağlayıcı yönetir. Çalıştırın: {{command}}",
     "noApiKeyRequired": "Bu sağlayıcı API anahtarı gerektirmez.",
+    "llamaCppHint": "llama-server'ı bu makinede başlatın. Varsayılan uç nokta http://127.0.0.1:8081/v1 adresidir ve API anahtarı gerekmez.",
+    "nvidiaBuildHint": "NVIDIA Build (NIM) anahtarları build.nvidia.com adresinden alınır ve bu bilgisayarda ~/.vibe-trading/.env içinde kalır.",
+    "openRouterHint": "OpenRouter anahtarları bu bilgisayarda ~/.vibe-trading/.env içinde kalır.",
     "keepCurrentToken": "Mevcut belirteci korumak için boş bırakın",
     "iwencaiApiKey": "iWenCai API anahtarı",
     "fredApiKey": "FRED API anahtarı",
@@ -4017,7 +4020,15 @@
       "accountSave": "Bu hesabı kullan",
       "accountSaved": "Hesap kaydedildi.",
       "host": "Sunucu",
-      "port": "Bağlantı noktası"
+      "port": "Bağlantı noktası",
+      "regionFilter": "Aracı kurum bölgesi",
+      "regionUs": "ABD uyumlu",
+      "regionAll": "Tüm bölgeler",
+      "regionHint": "ABD uyumlu görünüm Alpaca, Interactive Brokers ve Robinhood'u gösterir. Yerel kâğıt ticareti için aracı kurum bağlantısı gerekmez.",
+      "regionHintAll": "Tüm bölgeler görünümü yerleşik aracı kurumların tümünü gösterir. Yerel kâğıt ticareti için aracı kurum bağlantısı gerekmez.",
+      "paperTradingTitle": "Yerel kâğıt ticareti",
+      "paperTradingBody": "Aracı kuruma bağlanmadan bu bilgisayarda işlemleri simüle edin. Kenar çubuğundan istediğiniz zaman Kâğıt ticareti sayfasını açın.",
+      "paperTradingLink": "Kâğıt ticareti aç"
     },
     "imports": {
       "title": "extraETF Investments içe aktar",

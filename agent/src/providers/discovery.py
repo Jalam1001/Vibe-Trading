@@ -221,7 +221,7 @@ async def _list_provider_models(
         fallback.warning_code = "api_key_required"
         return fallback
 
-    if provider.name == "ollama" and not base_url.rstrip("/").endswith("/v1"):
+    if provider.name in {"ollama", "llama-cpp"} and not base_url.rstrip("/").endswith("/v1"):
         base_url = f"{base_url.rstrip('/')}/v1"
 
     headers = {"Accept": "application/json"}

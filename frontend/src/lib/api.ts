@@ -395,6 +395,7 @@ export interface ReadonlyConnectionProfile {
   readonly: boolean;
   notes: string;
   local_plugin: boolean;
+  us_compatible?: boolean;
   credential_fields: CredentialField[];
   onboarding?: ConnectorOnboarding;
   supports_reconnect: boolean;

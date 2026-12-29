@@ -27,6 +27,9 @@ CONFIG_FILENAME = "connections.json"
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}$")
 REQUIRED_READ_CAPABILITIES = frozenset({"account.read", "positions.read"})
 _ACCOUNT_REF_MAX_LENGTH = 128
+#: Brokers a US-based account can typically open. The Connections UI defaults to
+#: this set; every other built-in connector remains available under All Regions.
+US_COMPATIBLE_CONNECTORS = frozenset({"alpaca", "ibkr", "robinhood"})
 
 
 def is_readonly_connection_profile(profile: TradingProfile) -> bool:
@@ -688,6 +691,7 @@ def readonly_profile_catalog() -> list[dict[str, Any]]:
                 "portfolio_eligible": is_portfolio_connection_profile(profile),
                 "notes": profile.notes,
                 "local_plugin": profile.id in plugin_ids,
+                "us_compatible": profile.connector in US_COMPATIBLE_CONNECTORS,
                 "credential_fields": credential_field_catalog(profile.id),
                 "supports_reconnect": profile.transport == "remote_mcp",
                 "account_selection_required": requires_account_selection(profile),
